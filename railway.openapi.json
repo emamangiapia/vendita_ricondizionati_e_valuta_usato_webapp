@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "vendita_ricondizionati_e_valuta_usato_webapp",
+    "version": "1.0.0"
+  },
+  "x-railway-service": "web",
+  "x-railway-port": 8000,
+  "paths": {
+    "/api/wefix/snapshots": {
+      "get": {
+        "operationId": "listPriceSnapshots",
+        "summary": "Leggi le rilevazioni dei listini di vendita e ritiro.",
+        "x-railway-chat": true,
+        "responses": {
+          "200": {
+            "description": "Risposta JSON dell'applicazione"
+          }
+        }
+      }
+    }
+  }
+}
