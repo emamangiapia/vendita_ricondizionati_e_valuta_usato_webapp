@@ -14,7 +14,7 @@ ADMIN_HASH=os.environ.get('WEFIX_PRICES_ADMIN_PASSWORD_SHA256','')
 SESSIONS={}
 SESSION_LOCK=threading.Lock()
 SESSION_TTL=8*60*60
-ALLOWED_GET={'/health','/snapshots','/prices','/history','/jobs'}
+ALLOWED_GET={'/health','/snapshots','/snapshot-page','/prices','/history','/jobs'}
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def do_GET(self):
@@ -93,6 +93,10 @@ class Handler(BaseHTTPRequestHandler):
         except URLError: self.respond(503,b'{"error":"Servizio dati non disponibile"}')
     def proxy(self,method):
         path=self.path.removeprefix('/api/wefix'); route=urlsplit(path).path
+        if route == '/snapshot-page':
+            token = os.environ.get('RAILWAY_APP_READ_TOKEN')
+            if not token or not hmac.compare_digest(self.headers.get('Authorization', '').encode(), ('Bearer ' + token).encode()):
+                return self.respond(401, b'{"error":"Autorizzazione richiesta"}')
         if (method=='POST' and route!='/jobs' and not (route.startswith('/jobs/') and route.endswith(('/continue','/challenge')))) or (method=='GET' and route not in ALLOWED_GET and not (route.startswith('/jobs/') and route.endswith(('/log','/challenge')))):
             self.send_error(404);return
         if (route == '/jobs' or route.startswith('/jobs/')) and not self.is_admin():

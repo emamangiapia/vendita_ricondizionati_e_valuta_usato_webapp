@@ -7,10 +7,13 @@
   "x-railway-service": "web",
   "x-railway-port": 8000,
   "paths": {
-    "/api/wefix/snapshots": {
+    "/api/wefix/snapshot-page": {
       "get": {
         "operationId": "listPriceSnapshots",
-        "summary": "Leggi le rilevazioni dei listini di vendita e ritiro.",
+        "summary": "Leggi le rilevazioni dei listini di vendita e ritiro, 25 per pagina. Usa nextOffset per continuare.",
+        "parameters": [
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0 } }
+        ],
         "x-railway-chat": true,
         "responses": {
           "200": {

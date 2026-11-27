@@ -75,6 +75,15 @@ def handler_for(token, ingest_token=None, agent_token=None):
                     return self.reply(200, {'ok': True, 'agent_online':bool(agent_seen[0]) and time.monotonic()-agent_seen[0] < 15})
                 if parsed.path == '/snapshots':
                     return self.reply(200, records(storage.snapshots()))
+                if parsed.path == '/snapshot-page':
+                    offset = int(query.get('offset', ['0'])[0])
+                    if not 0 <= offset <= 2147483647:
+                        raise ValueError('Offset non valido')
+                    page = records(storage.frame("""
+                        SELECT kind, substr(sheet_name, 1, 200) AS sheet_name, scanned_at, record_count
+                        FROM snapshots ORDER BY scanned_at DESC, id DESC LIMIT 26 OFFSET ?
+                    """, (offset,)))
+                    return self.reply(200, {'items': page[:25], 'nextOffset': offset + 25 if len(page) > 25 else None})
                 if parsed.path == '/prices':
                     kind = query.get('kind', [''])[0]
                     if kind not in ('sale','tradein'): raise ValueError('Tipo non valido')
